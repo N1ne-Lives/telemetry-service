@@ -1,12 +1,12 @@
-#Telemetry Service
+# Telemetry Service
 
 This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis. 
 
 ***CURRENTLY IN PROGRESS*** (see below for progress timeline and current status)
 
-#Highlights
+## Highlights
 
-#Progress Timeline
+## Progress Timeline
 v1 - Build:
   a. Repo, venv and continuous integration framework
   b. Data download (FD_0001.txt from NASA's C-MAPSS)
