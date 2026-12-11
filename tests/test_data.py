@@ -1,8 +1,7 @@
-#Test Data for telemetry-service. Uses a 26 column dataframe that asserts column names, with randomly generated data.
+# Test Data for telemetry-service. Uses a 26 column dataframe that asserts column names, with randomly generated data.
 
-import pandas as pd
 import numpy as np
-import random as random
+import pandas as pd
 
 COLUMNS = ["unit", "cycle", "op1", "op2", "op3"] + [f"s{i}" for i in range(1, 22)]
 
