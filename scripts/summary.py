@@ -5,49 +5,50 @@ from telemetry.data import load_train
 
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "train_FD001.txt"
 
+SEPARATOR = "-" * 100
 
 def main(FD001_path):
 
     df = load_train(FD001_path)
     print(f"Successfully loaded train_FD001.txt at '{FD001_path}'")
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("train_FD001.txt columns:")
     print(df.columns)
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("train_FD001.txt cycles:")
     print(df["cycle"].unique())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("df.shape:")
     print(df.shape)
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("df.head():")
     print(df.head())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("Engine count:")
     print("engines:", df["unit"].nunique())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("Engine Cycle Lifetime Info:")
     print(df.groupby("unit")["cycle"].max().describe())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("Engine cycle count (lifetime):")
     print(df.groupby("unit")["cycle"].max())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("Engine with longest lifetime:")
     print(df.groupby("unit")["cycle"].max().idxmax())
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     print("Sensor 2 mean for all engines across all cycles:")
 
     print(f"Total Sensor 2 mean: {df['s2'].mean()}")
-    print("-" * 100, end="\n")
+    print(SEPARATOR)
 
     """
     print("Engines where cycle is greater than 200:")
