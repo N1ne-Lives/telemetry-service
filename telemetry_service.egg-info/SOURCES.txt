@@ -1,0 +1,9 @@
+LICENSE
+README.md
+pyproject.toml
+telemetry/__init__.py
+telemetry/data.py
+telemetry_service.egg-info/PKG-INFO
+telemetry_service.egg-info/SOURCES.txt
+telemetry_service.egg-info/dependency_links.txt
+telemetry_service.egg-info/top_level.txt
