@@ -1,10 +1,111 @@
-# Test Data for telemetry-service. Uses a 26 column dataframe that asserts column names, with randomly generated data.
-
+# Test Data for telemetry-service.
 import numpy as np
 import pandas as pd
+import pytest
 
-COLUMNS = ["unit", "cycle", "op1", "op2", "op3"] + [f"s{i}" for i in range(1, 22)]
+from telemetry.data import COLUMNS, add_RUL, split_engines, validate
 
-df = pd.DataFrame(np.random.randn(10, 26), columns=COLUMNS)
 
-print(df)
+# Create dataframe with 26 columns; 5 cycles for engine 1 and 4 cycles for engine 2
+@pytest.fixture
+def good_data():
+    rows = []
+    np.random.seed(0)
+    # Create 5 cycles for engine 1 and 4 cycles for engine 2
+    for unit, n in [(1, 5), (2, 4)]:
+        for cycle in range(1, n + 1):
+            rows.append([unit, cycle, *np.random.randn(24)])
+    return pd.DataFrame(rows, columns=COLUMNS)
+
+
+def test_split_engines():
+    rows = []
+    np.random.seed(0)
+    # Create 10 engines with 5 cycles each
+    for unit in range(1, 11):
+        for cycle in range(1, 6):
+            rows.append([unit, cycle, *np.random.randn(24)])
+    df = pd.DataFrame(rows, columns=COLUMNS)
+    dev_df, test_df = split_engines(df, seed=42)
+    # Check that the split is approximately 70/30
+    assert len(dev_df["unit"].unique()) == 3
+    assert len(test_df["unit"].unique()) == 7
+
+
+def test_valid_data_passes(good_data):
+    assert validate(good_data) is None  # No exception raised, validation passed
+
+
+# test for missing column
+def test_missing_column_fails(good_data):
+    df_missing_column = good_data.drop(columns=["op1"])
+    with pytest.raises(ValueError, match="Column mismatch") as exc_info:
+        validate(df_missing_column)
+    message = str(exc_info.value)
+    assert "Missing: ['op1']" in message
+
+
+# test for extra column
+def test_extra_column_fails(good_data):
+    df_extra_column = good_data.assign(junk=0)
+    with pytest.raises(ValueError, match="Column mismatch") as exc_info:
+        validate(df_extra_column)
+    message = str(exc_info.value)
+    assert "extra: ['junk']" in message
+
+
+# test for null values
+def test_null_values_fails(good_data):
+    df_null_values = good_data.copy()
+    df_null_values.loc[2, "s3"] = np.nan
+    with pytest.raises(ValueError, match="Null values in columns") as exc_info:
+        validate(df_null_values)
+    message = str(exc_info.value)
+    assert "Null values in columns: ['s3']" in message
+
+
+# test for first cycle skipping
+def test_first_cycle_skipping_fails(good_data):
+    df_first_cycle_skipping = good_data.copy()
+    df_first_cycle_skipping.loc[df_first_cycle_skipping["unit"] == 2, "cycle"] += 1
+    with pytest.raises(ValueError, match="Cycles missing") as exc_info:
+        validate(df_first_cycle_skipping)
+    message = str(exc_info.value)
+    assert "Cycles missing: [[2, [1]]]" in message
+    assert "Duplicate cycles found" not in message
+
+
+# test for cycle skipping
+def test_cycle_skipping_fails(good_data):
+    df_cycle_skipping = good_data.drop(index=2)  # Remove cycle 3 for engine 1
+    with pytest.raises(ValueError, match="Cycles missing") as exc_info:
+        validate(df_cycle_skipping)
+    message = str(exc_info.value)
+    assert "Cycles missing: [[1, [3]]]" in message
+    assert "Duplicate cycles found" not in message
+
+
+# test for duplicate cycles
+def test_duplicate_cycles_fails(good_data):
+    df_duplicate_cycles = good_data.copy()
+    df_duplicate_cycles = pd.concat(
+        [df_duplicate_cycles, df_duplicate_cycles.iloc[[0]]], ignore_index=True
+    )
+    with pytest.raises(ValueError, match="Duplicate cycles found") as exc_info:
+        validate(df_duplicate_cycles)
+    message = str(exc_info.value)
+    assert "engine(s): [1]" in message
+    assert "Cycles missing" not in message
+
+
+# test for RUL column addition
+def test_rul_column_added(good_data):
+    df_with_rul = add_RUL(good_data)
+    assert df_with_rul[df_with_rul["unit"] == 1]["RUL"].tolist() == [4, 3, 2, 1, 0]
+    assert df_with_rul[df_with_rul["unit"] == 2]["RUL"].tolist() == [3, 2, 1, 0]
+
+
+# test RUL does not modify input
+def test_rul_does_not_modify_input(good_data):
+    add_RUL(good_data)
+    assert "RUL" not in good_data.columns

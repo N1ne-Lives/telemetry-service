@@ -1,17 +1,36 @@
 import sys
 from pathlib import Path
 
-from telemetry.data import load_train
+from telemetry.data import add_RUL, load_train, split_engines, validate
 
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "train_FD001.txt"
 
 SEPARATOR = "-" * 100
+
 
 def main(FD001_path):
 
     df = load_train(FD001_path)
     print(f"Successfully loaded train_FD001.txt at '{FD001_path}'")
     print(SEPARATOR)
+
+    # Validate data for missing/extra columns, null values, duplicate cycles, and missing cycles
+    print("Data validation passed")
+    validate(df)
+    print(SEPARATOR)
+
+    df = add_RUL(df)  # Add remaining useful life (RUL) column to DataFrame
+    print("RUL min:", df["RUL"].min())
+    print("RUL max:", df["RUL"].max())
+    print("Rows with RUL == 0:", (df["RUL"] == 0).sum())
+    assert (df["RUL"] == 0).sum() == df["unit"].nunique(), "Each engine should end at RUL 0"
+    print("Added RUL column to DataFrame")
+    print(SEPARATOR)
+
+    dev_df, test_df = split_engines(df, seed=42)
+    print(
+        f"Development engines: {dev_df['unit'].nunique()} \nTest engines: {test_df['unit'].nunique()}"
+    )  # expect 30 and 70
 
     print("train_FD001.txt columns:")
     print(df.columns)
