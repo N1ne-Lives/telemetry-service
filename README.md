@@ -13,8 +13,9 @@ Version 0.1: Build (COMPLETED)
   - Data download (train_FD001.txt from NASA's C-MAPSS)
   - 30 dev, 70 test engine data split
 
-Version 0.2: Data Validation (IN PROGRESS)
+Version 0.2: Data Validation (COMPLETED)
   - Data loader and validator (flag cycle gaps, null and missing columns)
+  - Validator sorts by (unit, cycle) before checking, so row order is not validated
   - Remaining Useful Life (RUL) establishment (0 on last cycle)
 
 Version 0.3: SQL Framework
