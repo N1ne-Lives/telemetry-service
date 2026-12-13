@@ -29,7 +29,9 @@ def main(FD001_path):
 
     # expect 30 and 70
     dev_df, test_df = split_engines(df, seed=42)
-    print(f"Development engines: {dev_df['unit'].nunique()} \nTest engines: {test_df['unit'].nunique()}")
+    print(
+        f"Development engines: {dev_df['unit'].nunique()} \nTest engines: {test_df['unit'].nunique()}"
+    )
 
     print("train_FD001.txt columns:")
     print(df.columns)
