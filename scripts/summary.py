@@ -7,6 +7,7 @@ DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "train_FD0
 
 SEPARATOR = "-" * 100
 
+
 def main(FD001_path):
 
     df = load_train(FD001_path)
