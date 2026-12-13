@@ -19,12 +19,9 @@ def good_data():
     return pd.DataFrame(rows, columns=COLUMNS)
 
 
-def test_print_good_data(good_data):
-    print(good_data)
-
-
 def test_valid_data_passes(good_data):
     validate(good_data)
+    assert validate(good_data) is None  # No exception raised, validation passed
 
 
 # test for missing column, print error message
@@ -32,7 +29,8 @@ def test_missing_column_fails(good_data):
     df_missing_column = good_data.drop(columns=["op1"])
     with pytest.raises(ValueError, match="Column mismatch") as exc_info:
         validate(df_missing_column)
-    print(exc_info.value)
+    message = str(exc_info.value)
+    assert "Missing: ['op1']" in message
 
 
 # test for extra column, print error message
@@ -40,7 +38,8 @@ def test_extra_column_fails(good_data):
     df_extra_column = good_data.assign(junk=0)
     with pytest.raises(ValueError, match="Column mismatch") as exc_info:
         validate(df_extra_column)
-    print(exc_info.value)
+    message = str(exc_info.value)
+    assert "extra: ['junk']" in message
 
 
 # test for null values, print error message
@@ -49,28 +48,53 @@ def test_null_values_fails(good_data):
     df_null_values.loc[2, "s3"] = np.nan
     with pytest.raises(ValueError, match="Null values in columns") as exc_info:
         validate(df_null_values)
-    print(exc_info.value)
+    message = str(exc_info.value)
+    assert "Null values in columns: ['s3']" in message
 
 
 # test for first cycle skipping, print error message
 def test_first_cycle_skipping_fails(good_data):
     df_first_cycle_skipping = good_data.copy()
     df_first_cycle_skipping.loc[df_first_cycle_skipping["unit"] == 2, "cycle"] += 1
-    with pytest.raises(ValueError, match="First cycle skipped for engine") as exc_info:
+    with pytest.raises(ValueError, match="Cycles missing") as exc_info:
         validate(df_first_cycle_skipping)
-    print(exc_info.value)
+    message = str(exc_info.value)
+    assert "Cycles missing: [[2, [1]]]" in message
+    assert "Duplicate cycles found" not in message
 
 
 # test for cycle skipping, print error message
 def test_cycle_skipping_fails(good_data):
     df_cycle_skipping = good_data.copy()
     df_cycle_skipping.drop(index=2, inplace=True)  # Remove cycle 3 for engine 1
-    with pytest.raises(ValueError, match="Cycle skipping found for engine") as exc_info:
+    with pytest.raises(ValueError, match="Cycles missing") as exc_info:
         validate(df_cycle_skipping)
-    print(exc_info.value)
+    message = str(exc_info.value)
+    assert "Cycles missing: [[1, [3]]]" in message
+    assert "Duplicate cycles found" not in message
+
+
+# test for duplicate cycles, print error message
+def test_duplicate_cycles_fails(good_data):
+    df_duplicate_cycles = good_data.copy()
+    df_duplicate_cycles = pd.concat(
+        [df_duplicate_cycles, df_duplicate_cycles.iloc[[0]]], ignore_index=True
+    )
+    with pytest.raises(ValueError, match="Duplicate cycles found") as exc_info:
+        validate(df_duplicate_cycles)
+    message = str(exc_info.value)
+    assert "engine(s): [1]" in message
+    assert "Cycles missing" not in message
 
 
 # test for RUL column addition
 def test_rul_column_added(good_data):
     df_with_rul = add_RUL(good_data)
-    print(df_with_rul)
+    assert df_with_rul[df_with_rul["unit"] == 1]["RUL"].tolist() == [4, 3, 2, 1, 0]
+    assert df_with_rul[df_with_rul["unit"] == 2]["RUL"].tolist() == [3, 2, 1, 0]
+
+
+# test RUL does not modify input
+def test_rul_does_not_modify_input(good_data):
+    add_RUL(good_data)
+    assert "RUL" not in good_data.columns
