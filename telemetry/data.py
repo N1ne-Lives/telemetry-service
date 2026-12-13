@@ -14,8 +14,8 @@ def load_train(path: str) -> pd.DataFrame:
 
 def split_engines(df, seed):
     """Splits the engines into train and test sets based on a random seed"""
-    np.random.seed(seed)
-    engines = df["unit"].unique()
+    rng = np.random.default_rng(seed)
+    engines = rng.permutation(df["unit"].unique())
     np.random.shuffle(engines)
     split = int(len(engines) * 0.7)  # 30% for development, 70% for testing
     dev_engines = engines[split:]
@@ -25,7 +25,7 @@ def split_engines(df, seed):
     return dev_df, test_df
 
 
-# Validates data for three failure types: missing columns, any null values, or cycle skipping
+# Validates data for four failure types
 # Order: column check, null check, duplicate check, missing cycle check
 def validate(df):
 
@@ -76,5 +76,5 @@ def validate(df):
 # This is only valid for training data, since test data will not have max cycle values
 def add_RUL(df):
     df = df.copy()
-    df["RUL"] = df.groupby("unit")["cycle"].transform(max) - df["cycle"]
+    df["RUL"] = df.groupby("unit")["cycle"].transform("max") - df["cycle"]
     return df
