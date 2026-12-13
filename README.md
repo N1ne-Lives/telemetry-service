@@ -1,10 +1,13 @@
 # Telemetry Service
+![CI](https://github.com/N1ne-Lives/telemetry-service/actions/workflows/ci.yml/badge.svg)
 
-This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis. 
+This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis.
 
 ***CURRENTLY IN PROGRESS*** (see below for progress timeline and current status)
 
 ## Highlights
+
+To be added after v1.0.
 
 ## Progress Timeline
 
@@ -77,3 +80,7 @@ To be filled in during Version 1.0 implementation and committed report. All resu
 
 - TPM Brief: `docs/tpm-brief.md`
 - Anomaly tuning rationale and sensor violation thresholds: `docs/tuning-threshold.md`, to be created after Version 0.4.
+
+## Notes
+
+- Repository uses SHA-256; CI has to use a manual checkout step.
