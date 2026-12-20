@@ -16,7 +16,6 @@ def split_engines(df, seed):
     """Splits the engines into train and test sets based on a random seed"""
     rng = np.random.default_rng(seed)
     engines = rng.permutation(df["unit"].unique())
-    np.random.shuffle(engines)
     split = int(len(engines) * 0.7)  # 30% for development, 70% for testing
     dev_engines = engines[split:]
     test_engines = engines[:split]
