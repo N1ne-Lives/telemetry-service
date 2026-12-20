@@ -77,3 +77,8 @@ def add_RUL(df):
     df = df.copy()
     df["RUL"] = df.groupby("unit")["cycle"].transform("max") - df["cycle"]
     return df
+
+
+def add_STD(df):
+    sensor_cols = [f"s{i}" for i in range(1, 22)]
+    return df.groupby("unit")[sensor_cols].std().add_prefix("STD_").reset_index()
