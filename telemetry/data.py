@@ -6,13 +6,19 @@ import pandas as pd
 # Contains 26 columns: unit number, cycle, 3 operating settings and 21 sensors
 COLUMNS = ["unit", "cycle", "op1", "op2", "op3"] + [f"s{i}" for i in range(1, 22)]
 
+# Contains 21 sensors
+SENSORS = [c for c in COLUMNS if c.startswith("s")]
+
+# Contains seed for 30/70 dev/test engine split
+DEV_SPLIT_SEED = 42
+
 
 # Loads a C-MAPSS training file into a DataFrame
 def load_train(path: str) -> pd.DataFrame:
     return pd.read_csv(path, sep=r"\s+", header=None, names=COLUMNS)
 
 
-def split_engines(df, seed):
+def split_engines(df, seed=DEV_SPLIT_SEED):
     """Splits the engines into train and test sets based on a random seed"""
     rng = np.random.default_rng(seed)
     engines = rng.permutation(df["unit"].unique())
@@ -80,5 +86,4 @@ def add_RUL(df):
 
 
 def add_STD(df):
-    sensor_cols = [f"s{i}" for i in range(1, 22)]
-    return df.groupby("unit")[sensor_cols].std().add_prefix("STD_").reset_index()
+    return df.groupby("unit")[SENSORS].std().add_prefix("STD_").reset_index()

@@ -3,7 +3,15 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from telemetry.data import COLUMNS, add_RUL, add_STD, split_engines, validate
+from telemetry.data import (
+    COLUMNS,
+    DEV_SPLIT_SEED,
+    SENSORS,
+    add_RUL,
+    add_STD,
+    split_engines,
+    validate,
+)
 from telemetry.plots import histogram_engine_lifetime, sensor_cycle_trend
 
 
@@ -27,12 +35,12 @@ def test_split_engines():
         for cycle in range(1, 6):
             rows.append([unit, cycle, *np.random.randn(24)])
     df = pd.DataFrame(rows, columns=COLUMNS)
-    dev_df, test_df = split_engines(df, seed=42)
+    dev_df, test_df = split_engines(df, DEV_SPLIT_SEED)
     # Check that the split is approximately 70/30
     assert len(dev_df["unit"].unique()) == 3
     assert len(test_df["unit"].unique()) == 7
     # Check seed reproducibility for dev engines
-    dev_df_repeat, _ = split_engines(df, seed=42)
+    dev_df_repeat, _ = split_engines(df, DEV_SPLIT_SEED)
     assert set(dev_df["unit"].unique()) == set(dev_df_repeat["unit"].unique())
 
 
@@ -115,9 +123,24 @@ def test_rul_does_not_modify_input(good_data):
     assert "RUL" not in good_data.columns
 
 
-def test_std_column_added(good_data):
-    df_with_std = add_STD(good_data)
-    print(df_with_std["unit"])
+def test_add_std_matches_numpy(good_data):
+    out = add_STD(good_data)
+    engine1 = good_data.loc[good_data["unit"] == 1, "s3"].to_numpy()
+    expected = np.std(engine1, ddof=1)
+    actual = out.loc[out["unit"] == 1, "STD_s3"].iloc[0]
+    assert actual == pytest.approx(expected)
+
+
+def test_add_std_columns(good_data):
+    out = add_STD(good_data)
+    assert list(out.columns) == ["unit"] + [f"STD_{s}" for s in SENSORS]
+    assert out["unit"].tolist() == [1, 2]
+
+
+def test_add_std_does_not_modify_input(good_data):
+    before = good_data.copy()
+    add_STD(good_data)
+    pd.testing.assert_frame_equal(good_data, before)
 
 
 def test_histogram_plot_writes_file(good_data, tmp_path):

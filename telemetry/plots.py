@@ -1,8 +1,6 @@
 import matplotlib.pyplot as plt
 
-from telemetry.data import COLUMNS
-
-SENSORS = [c for c in COLUMNS if c.startswith("s")]
+from telemetry.data import SENSORS
 
 
 def histogram_engine_lifetime(df, output_path):

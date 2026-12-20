@@ -1,5 +1,7 @@
 # Telemetry Service
 ![CI](https://github.com/N1ne-Lives/telemetry-service/actions/workflows/ci.yml/badge.svg)
+![Engine lifetimes](docs/images/engine-lifetimes.png)
+![Sensor s2, engine 1](docs/images/sensor-cycle-trend.png)
 
 This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis.
 

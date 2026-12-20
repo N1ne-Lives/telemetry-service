@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
 
-from telemetry.data import add_RUL, load_train, split_engines, validate
+from telemetry.data import add_RUL, add_STD, load_train, split_engines, validate
 from telemetry.plots import histogram_engine_lifetime, sensor_cycle_trend
 
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "train_FD001.txt"
@@ -82,6 +82,11 @@ def main(FD001_path):
             print(f"Engine {unit}: {group['cycle'].max()} cycles")
             print(df.loc[index])
     """
+
+    std_table = add_STD(df)
+    print(f"Sensor std table shape: {std_table.shape}")  # expect (100, 22)
+    print(std_table.iloc[:, 1:].mean().round(4))  # average STD per sensor
+    print(SEPARATOR)
 
     histogram_engine_lifetime(df, PLOTS_DIR / "engine-lifetimes.png")
     print(f"Engine lifetime histogram added at {PLOTS_DIR / 'engine-lifetimes.png'}")
