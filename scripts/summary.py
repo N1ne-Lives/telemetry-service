@@ -2,13 +2,17 @@ import sys
 from pathlib import Path
 
 from telemetry.data import add_RUL, load_train, split_engines, validate
+from telemetry.plots import histogram_engine_lifetime, sensor_cycle_trend
 
 DEFAULT_PATH = Path(__file__).resolve().parents[1] / "data" / "raw" / "train_FD001.txt"
+PLOTS_DIR = Path(__file__).resolve().parents[1] / "docs" / "images"
 
 SEPARATOR = "-" * 100
 
 
 def main(FD001_path):
+
+    PLOTS_DIR.mkdir(parents=True, exist_ok=True)
 
     df = load_train(FD001_path)
     print(f"Successfully loaded train_FD001.txt at '{FD001_path}'")
@@ -78,6 +82,14 @@ def main(FD001_path):
             print(f"Engine {unit}: {group['cycle'].max()} cycles")
             print(df.loc[index])
     """
+
+    histogram_engine_lifetime(df, PLOTS_DIR / "engine-lifetimes.png")
+    print(f"Engine lifetime histogram added at {PLOTS_DIR / 'engine-lifetimes.png'}")
+    print(SEPARATOR)
+
+    sensor_cycle_trend(df, "s2", 1, PLOTS_DIR / "sensor-cycle-trend.png")
+    print(f"Sensor cycle trend for Engine 1: s2 added at {PLOTS_DIR / 'sensor-cycle-trend.png'}")
+    print(SEPARATOR)
 
 
 if __name__ == "__main__":

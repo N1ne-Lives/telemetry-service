@@ -3,7 +3,8 @@ import numpy as np
 import pandas as pd
 import pytest
 
-from telemetry.data import COLUMNS, add_RUL, split_engines, validate
+from telemetry.data import COLUMNS, add_RUL, add_STD, split_engines, validate
+from telemetry.plots import histogram_engine_lifetime, sensor_cycle_trend
 
 
 # Create dataframe with 26 columns; 5 cycles for engine 1 and 4 cycles for engine 2
@@ -30,6 +31,9 @@ def test_split_engines():
     # Check that the split is approximately 70/30
     assert len(dev_df["unit"].unique()) == 3
     assert len(test_df["unit"].unique()) == 7
+    # Check seed reproducibility for dev engines
+    dev_df_repeat, _ = split_engines(df, seed=42)
+    assert set(dev_df["unit"].unique()) == set(dev_df_repeat["unit"].unique())
 
 
 def test_valid_data_passes(good_data):
@@ -109,3 +113,43 @@ def test_rul_column_added(good_data):
 def test_rul_does_not_modify_input(good_data):
     add_RUL(good_data)
     assert "RUL" not in good_data.columns
+
+
+def test_std_column_added(good_data):
+    df_with_std = add_STD(good_data)
+    print(df_with_std["unit"])
+
+
+def test_histogram_plot_writes_file(good_data, tmp_path):
+    out = tmp_path / "x.png"
+    histogram_engine_lifetime(good_data, out)
+    assert out.exists()
+    assert out.stat().st_size > 0
+
+
+def test_sensor_plot_writes_file(good_data, tmp_path):
+    out = tmp_path / "y.png"
+    sensor_cycle_trend(good_data, "s2", 1, out)
+    assert out.exists()
+    assert out.stat().st_size > 0
+
+
+def test_histogram_empty_raises(good_data, tmp_path):
+    out = tmp_path / "x.png"
+    with pytest.raises(ValueError):
+        histogram_engine_lifetime(good_data.iloc[0:0], out)
+    assert not out.exists()
+
+
+def test_unknown_sensor_raises(good_data, tmp_path):
+    out = tmp_path / "x.png"
+    with pytest.raises(ValueError, match="Unknown sensor"):
+        sensor_cycle_trend(good_data, "s99", 1, tmp_path / "x.png")
+    assert not out.exists()
+
+
+def test_unknown_engine_raises(good_data, tmp_path):
+    out = tmp_path / "x.png"
+    with pytest.raises(ValueError, match="Engine 999 not found"):
+        sensor_cycle_trend(good_data, "s2", 999, tmp_path / "x.png")
+    assert not out.exists()
