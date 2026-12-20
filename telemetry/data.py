@@ -6,8 +6,26 @@ import pandas as pd
 # Contains 26 columns: unit number, cycle, 3 operating settings and 21 sensors
 COLUMNS = ["unit", "cycle", "op1", "op2", "op3"] + [f"s{i}" for i in range(1, 22)]
 
-# Contains 21 sensors
+# Contains all 21 sensors
 SENSORS = [c for c in COLUMNS if c.startswith("s")]
+
+# Contains all 14 active sensors, derived choosing active as sensors with standard deviation > 0
+ACTIVE_SENSORS = [
+    "s2",
+    "s3",
+    "s4",
+    "s7",
+    "s8",
+    "s9",
+    "s11",
+    "s12",
+    "s13",
+    "s14",
+    "s15",
+    "s17",
+    "s20",
+    "s21",
+]
 
 # Contains seed for 30/70 dev/test engine split
 DEV_SPLIT_SEED = 42

@@ -88,6 +88,11 @@ def main(FD001_path):
     print(std_table.iloc[:, 1:].mean().round(4))  # average STD per sensor
     print(SEPARATOR)
 
+    std_table = add_STD(dev_df)
+    print(f"Sensor std table shape (DEV ENGINES ONLY): {std_table.shape}")  # expect (100, 22)
+    print(std_table.iloc[:, 1:].mean().round(4))  # average STD per sensor
+    print(SEPARATOR)
+
     histogram_engine_lifetime(df, PLOTS_DIR / "engine-lifetimes.png")
     print(f"Engine lifetime histogram added at {PLOTS_DIR / 'engine-lifetimes.png'}")
     print(SEPARATOR)
