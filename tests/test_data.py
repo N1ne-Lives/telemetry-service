@@ -143,6 +143,10 @@ def test_add_std_does_not_modify_input(good_data):
     pd.testing.assert_frame_equal(good_data, before)
 
 
+def test_active_sensors():
+    assert len(ACTIVE_SENSORS) == 14
+
+
 def test_histogram_plot_writes_file(good_data, tmp_path):
     out = tmp_path / "x.png"
     histogram_engine_lifetime(good_data, out)

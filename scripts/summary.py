@@ -89,7 +89,7 @@ def main(FD001_path):
     print(SEPARATOR)
 
     std_table = add_STD(dev_df)
-    print(f"Sensor std table shape (DEV ENGINES ONLY): {std_table.shape}")  # expect (100, 22)
+    print(f"Sensor std table shape (DEV ENGINES ONLY): {std_table.shape}")  # expect (30, 22)
     print(std_table.iloc[:, 1:].mean().round(4))  # average STD per sensor
     print(SEPARATOR)
 
