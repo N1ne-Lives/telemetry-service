@@ -105,3 +105,16 @@ def add_RUL(df):
 
 def add_STD(df):
     return df.groupby("unit")[SENSORS].std().add_prefix("STD_").reset_index()
+
+
+def summarize(df):
+    lifetimes = df.groupby("unit")["cycle"].max()
+    run_summary = {
+        "engine_count": int(df["unit"].nunique()),
+        "row_count": len(df),
+        "lifetime_min": int(lifetimes.min()),
+        "lifetime_mean": float(lifetimes.mean()),
+        "lifetime_max": int(lifetimes.max()),
+    }
+
+    return run_summary

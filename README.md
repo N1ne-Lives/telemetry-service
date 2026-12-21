@@ -1,11 +1,49 @@
 # Telemetry Service
 ![CI](https://github.com/N1ne-Lives/telemetry-service/actions/workflows/ci.yml/badge.svg)
-![Engine lifetimes](docs/images/engine-lifetimes.png)
-![Sensor s2, engine 1](docs/images/sensor-cycle-trend.png)
 
-This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis.
+This project uses NASA's published Commercial Modular Aero-Propulsion System Simulation (C-MAPSS) data to simulate engine testing and analysis. 
 
 ***CURRENTLY IN PROGRESS*** (see below for progress timeline and current status)
+
+## CLI Usage Commands
+
+Data: download the C-MAPSS zip from NASA's "CMAPSS Jet Engine Simulated Data" page (data.nasa.gov/dataset/cmapss-jet-engine-simulated-data), unzip it, and copy `train_FD001.txt` into `data/raw/`.
+
+Run from the repo root with the virtual environment active:
+
+```bash
+python -m telemetry.cli --help
+python -m telemetry.cli summarize data/raw/train_FD001.txt
+python -m telemetry.cli plot data/raw/train_FD001.txt --unit 1 --sensor s2
+```
+
+
+| Command | What it does | Options |
+| --- | --- | --- |
+| `summarize PATH` | Validates a C-MAPSS training file and prints engine count, row count and lifetime statistics | none |
+| `plot PATH` | Saves a sensor vs. cycles plot for one engine and sensor | `--unit` (default 1), `--sensor` (default `s2`), `--out` (default `plot.png`) |
+
+Example output of `summarize`:
+
+```text
+engine_count: 100
+row_count: 20631
+lifetime_min: 128
+lifetime_mean: 206.31
+lifetime_max: 362
+```
+
+Invalid input (missing path, failed validation, unknown engine or sensor) prints an error message and exits with code 1.
+
+## Observations
+
+![Engine lifetimes](docs/images/engine-lifetimes.png)
+
+Engine lifetimes in FD001 range from 128 to 362 cycles (mean about 206), so engine lifetime has a large variance.
+
+![Sensor s2, engine 1](docs/images/sensor-cycle-trend.png)
+
+Sensor `s2` for engine 1 drifts steadily as the engine degrades toward failure.
 
 ## Highlights
 
@@ -22,6 +60,8 @@ Version 0.2: Data Validation (COMPLETED)
   - Data loader and validator (flag cycle gaps, null and missing columns)
   - Validator sorts by (unit, cycle) before checking, so row order is not validated
   - Remaining Useful Life (RUL) establishment (0 on last cycle)
+  - Plots (engine lifetime histogram, sensor vs. cycle trend) and a CLI (`summarize`, `plot`)
+  - Active sensor selection: 14 of 21 sensors kept (see `docs/design-notes.md`)
 
 Version 0.3: SQL Framework
   - SQLite schema creation
@@ -66,6 +106,7 @@ Version 1.1: Bonus Analytics
 
 Note: Rates are measured per engine on the 70 test engines, so each engine is about 1.4 percentage points. A 5% target means at most 3 of 70 engines. Results are reported as counts with 95% binomial proportion confidence intervals using Wilson's method.
 
+
 ## Results
 
 To be filled in during Version 1.0 implementation and committed report. All results will be reproducible from this repo.
@@ -81,6 +122,7 @@ To be filled in during Version 1.0 implementation and committed report. All resu
 ## Project Docs
 
 - TPM Brief: `docs/tpm-brief.md`
+- Design notes (sensor selection, conventions): docs/design-notes.md
 - Anomaly tuning rationale and sensor violation thresholds: `docs/tuning-threshold.md`, to be created after Version 0.4.
 
 ## Notes
