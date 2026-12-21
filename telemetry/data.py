@@ -9,7 +9,7 @@ COLUMNS = ["unit", "cycle", "op1", "op2", "op3"] + [f"s{i}" for i in range(1, 22
 # Contains all 21 sensors
 SENSORS = [c for c in COLUMNS if c.startswith("s")]
 
-# Contains all 14 active sensors, derived choosing active as sensors with standard deviation = 0
+# 14 active sensors: excludes the constant sensors and near-constant s6 (see docs/design-notes.md)
 ACTIVE_SENSORS = [
     "s2",
     "s3",
