@@ -80,7 +80,7 @@ Version 0.3: SQL Framework (Target: Dec 27, COMPLETED Dec 22)
 
 Version 0.4: Sensor Monitoring (Target: Dec 27)
   - Detector for sensor violations and k-of-n anomalies
-  - Establish k, cutoff, baseline length, and alarm streak length (N) using dev engine data
+  - Establish k, cutoff and alarm streak length (N) using dev engine data
 
 Version 0.5: API and Docker Integration (Target: Dec 30)
   - FastAPI endpoints established (<20 ms with precomputed flags)
