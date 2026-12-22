@@ -1,6 +1,7 @@
 import typer
 
 from telemetry.data import load_train, summarize, validate
+from telemetry.db import DEFAULT_DB_PATH, load_database
 from telemetry.plots import sensor_cycle_trend
 
 app = typer.Typer(help="Telemetry Service: Telemetry for NASA C-MAPSS engine data")
@@ -44,6 +45,13 @@ def plot_command(path: str, unit: int = 1, sensor: str = "s2", out: str = "plot.
         raise typer.Exit(code=1)
 
     typer.echo(f"Saved plot to {out}")
+
+
+@app.command("load-db")
+def load_db_command(path: str, db=DEFAULT_DB_PATH):
+    """Load a C-MAPSS training file into a SQLite database."""
+    load_database(verify_load_data(path), db)
+    typer.echo(f"Saved database to {db}")
 
 
 if __name__ == "__main__":
