@@ -51,39 +51,39 @@ To be added after v1.0.
 
 ## Progress Timeline
 
-Version 0.1: Build (COMPLETED)
+Version 0.1: Build (Target: Dec 13, COMPLETED Dec 12)
   - Repo, venv and continuous integration framework
   - Data download (train_FD001.txt from NASA's C-MAPSS)
   - 30 dev, 70 test engine data split
 
-Version 0.2: Data Validation (COMPLETED)
+Version 0.2: Data Validation (Target: Dec 20, COMPLETED Dec 21)
   - Data loader and validator (flag cycle gaps, null and missing columns)
   - Validator sorts by (unit, cycle) before checking, so row order is not validated
   - Remaining Useful Life (RUL) establishment (0 on last cycle)
   - Plots (engine lifetime histogram, sensor vs. cycle trend) and a CLI (`summarize`, `plot`)
   - Active sensor selection: 14 of 21 sensors kept (see `docs/design-notes.md`)
 
-Version 0.3: SQL Framework
+Version 0.3: SQL Framework (Target: Dec 27, IN PROGRESS)
   - SQLite schema creation
   - Baseline table (1 row per engine and active sensor; should not change on later cycles)
 
-Version 0.4: Sensor Monitoring
+Version 0.4: Sensor Monitoring (Target: Dec 27)
   - Detector for sensor violations and k-of-n anomalies
   - Establish k, cutoff, baseline length, and alarm streak length (N) using dev engine data
 
-Version 0.5: API and Docker Integration
+Version 0.5: API and Docker Integration (Target: Dec 30)
   - FastAPI endpoints established (<20 ms with precomputed flags)
   - Dockerfile created
 
-Version 0.6: Data Reporting
+Version 0.6: Data Reporting (Target: Jan 2)
   - Labels table created to hold info on sensor and engine state
   - Data report analyzes false positive rate (<= 5%), median lead cycles (>= 30) and miss rate (<= 5%)
 
-Version 1.0: Continuous Integration & Lifecycle Management
+Version 1.0: Continuous Integration & Lifecycle Management (Target: Jan 3)
   - Validate via ruff and pytest
   - Finalize README (key items: quickstart commands and architecture diagram)
 
-Version 1.1: Bonus Analytics
+Version 1.1: Bonus Analytics (Stretch, after v1.0)
   - Tuned cutoffs for each sensor instead of a shared cutoff and k
   - Sensor health endpoint
 
