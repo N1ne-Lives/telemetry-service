@@ -15,6 +15,7 @@ Run from the repo root with the virtual environment active:
 python -m telemetry.cli --help
 python -m telemetry.cli summarize data/raw/train_FD001.txt
 python -m telemetry.cli plot data/raw/train_FD001.txt --unit 1 --sensor s2
+python -m telemetry.cli load-db data/raw/train_FD001.txt
 ```
 
 
@@ -22,6 +23,7 @@ python -m telemetry.cli plot data/raw/train_FD001.txt --unit 1 --sensor s2
 | --- | --- | --- |
 | `summarize PATH` | Validates a C-MAPSS training file and prints engine count, row count and lifetime statistics | none |
 | `plot PATH` | Saves a sensor vs. cycles plot for one engine and sensor | `--unit` (default 1), `--sensor` (default `s2`), `--out` (default `plot.png`) |
+| `load-db PATH` | Validates the file and loads readings and baselines into SQLite | `--db` (default `data/telemetry.db`) |
 
 Example output of `summarize`:
 
@@ -34,6 +36,15 @@ lifetime_max: 362
 ```
 
 Invalid input (missing path, failed validation, unknown engine or sensor) prints an error message and exits with code 1.
+
+### Example queries
+
+After running `load-db`, you can run the example queries. This needs the SQLite command-line tool (optional):
+
+```bash
+sudo apt install sqlite3
+sqlite3 -header -column data/telemetry.db < sql/examples.sql
+```
 
 ## Observations
 
@@ -51,39 +62,39 @@ To be added after v1.0.
 
 ## Progress Timeline
 
-Version 0.1: Build (COMPLETED)
+Version 0.1: Build (Target: Dec 13, COMPLETED Dec 12)
   - Repo, venv and continuous integration framework
   - Data download (train_FD001.txt from NASA's C-MAPSS)
   - 30 dev, 70 test engine data split
 
-Version 0.2: Data Validation (COMPLETED)
+Version 0.2: Data Validation (Target: Dec 20, COMPLETED Dec 21)
   - Data loader and validator (flag cycle gaps, null and missing columns)
   - Validator sorts by (unit, cycle) before checking, so row order is not validated
   - Remaining Useful Life (RUL) establishment (0 on last cycle)
   - Plots (engine lifetime histogram, sensor vs. cycle trend) and a CLI (`summarize`, `plot`)
   - Active sensor selection: 14 of 21 sensors kept (see `docs/design-notes.md`)
 
-Version 0.3: SQL Framework
+Version 0.3: SQL Framework (Target: Dec 27, COMPLETED Dec 22)
   - SQLite schema creation
   - Baseline table (1 row per engine and active sensor; should not change on later cycles)
 
-Version 0.4: Sensor Monitoring
+Version 0.4: Sensor Monitoring (Target: Dec 27)
   - Detector for sensor violations and k-of-n anomalies
   - Establish k, cutoff, baseline length, and alarm streak length (N) using dev engine data
 
-Version 0.5: API and Docker Integration
+Version 0.5: API and Docker Integration (Target: Dec 30)
   - FastAPI endpoints established (<20 ms with precomputed flags)
   - Dockerfile created
 
-Version 0.6: Data Reporting
+Version 0.6: Data Reporting (Target: Jan 2)
   - Labels table created to hold info on sensor and engine state
   - Data report analyzes false positive rate (<= 5%), median lead cycles (>= 30) and miss rate (<= 5%)
 
-Version 1.0: Continuous Integration & Lifecycle Management
+Version 1.0: Continuous Integration & Lifecycle Management (Target: Jan 3)
   - Validate via ruff and pytest
   - Finalize README (key items: quickstart commands and architecture diagram)
 
-Version 1.1: Bonus Analytics
+Version 1.1: Bonus Analytics (Stretch, after v1.0)
   - Tuned cutoffs for each sensor instead of a shared cutoff and k
   - Sensor health endpoint
 
@@ -122,7 +133,8 @@ To be filled in during Version 1.0 implementation and committed report. All resu
 ## Project Docs
 
 - TPM Brief: `docs/tpm-brief.md`
-- Design notes (sensor selection, conventions): docs/design-notes.md
+- Database schema: `docs/schema.md`
+- Design notes (sensor selection, conventions): `docs/design-notes.md`
 - Anomaly tuning rationale and sensor violation thresholds: `docs/tuning-threshold.md`, to be created after Version 0.4.
 
 ## Notes
